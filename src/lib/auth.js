@@ -49,6 +49,17 @@ function clearCredentials() {
 }
 
 function openBrowser(url) {
+  try {
+    const parsedUrl = new URL(url);
+    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+      console.warn('Failed to open browser: Invalid URL protocol');
+      return;
+    }
+  } catch (_err) {
+    console.warn('Failed to open browser: Invalid URL');
+    return;
+  }
+
   const onError = (err) => {
     if (err) console.warn('Failed to open browser:', err.message);
   };
