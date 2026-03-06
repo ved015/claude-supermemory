@@ -16,7 +16,7 @@ async function main() {
     return;
   }
 
-  const settings = loadSettings();
+  const settings = await loadSettings();
 
   let apiKey;
   try {

@@ -11,7 +11,7 @@ const { formatContext, combineContexts } = require('./lib/format-context');
 const { getUserFriendlyError, isBenignError } = require('./lib/error-helpers');
 
 async function main() {
-  const settings = loadSettings();
+  const settings = await loadSettings();
 
   try {
     const input = await readStdin();
@@ -73,9 +73,7 @@ Or set SUPERMEMORY_CC_API_KEY environment variable manually.
       client
         .getProfile(personalTag, projectName)
         .catch(handleProfileError('personal')),
-      client
-        .getProfile(repoTag, projectName)
-        .catch(handleProfileError('repo')),
+      client.getProfile(repoTag, projectName).catch(handleProfileError('repo')),
     ]);
 
     const personalContext = formatContext(
@@ -111,9 +109,10 @@ Or set SUPERMEMORY_CC_API_KEY environment variable manually.
       writeOutput({
         hookSpecificOutput: {
           hookEventName: 'SessionStart',
-          additionalContext: apiErrors.length > 0
-            ? errorNotice
-            : `<supermemory-context>
+          additionalContext:
+            apiErrors.length > 0
+              ? errorNotice
+              : `<supermemory-context>
 No previous memories found for this project.
 Memories will be saved as you work.
 </supermemory-context>`,

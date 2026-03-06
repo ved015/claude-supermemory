@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const fsPromises = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const { loadCredentials } = require('./auth');
@@ -44,15 +45,17 @@ function ensureSettingsDir() {
   }
 }
 
-function loadSettings() {
+async function loadSettings() {
   const settings = { ...DEFAULT_SETTINGS };
   try {
-    if (fs.existsSync(SETTINGS_FILE)) {
-      const fileContent = fs.readFileSync(SETTINGS_FILE, 'utf-8');
-      Object.assign(settings, JSON.parse(fileContent));
-    }
+    const fileContent = await fsPromises.readFile(SETTINGS_FILE, 'utf-8');
+    Object.assign(settings, JSON.parse(fileContent));
   } catch (err) {
-    console.error(`Settings: Failed to load ${SETTINGS_FILE}: ${err.message}`);
+    if (err.code !== 'ENOENT') {
+      console.error(
+        `Settings: Failed to load ${SETTINGS_FILE}: ${err.message}`,
+      );
+    }
   }
   if (process.env.SUPERMEMORY_CC_API_KEY)
     settings.apiKey = process.env.SUPERMEMORY_CC_API_KEY;
@@ -92,8 +95,8 @@ function debugLog(settings, message, data) {
   }
 }
 
-function getIncludeTools(cwd) {
-  const settings = loadSettings();
+async function getIncludeTools(cwd) {
+  const settings = await loadSettings();
   const projectConfig = loadProjectConfig(cwd || process.cwd());
 
   const globalInclude = settings.includeTools || [];
@@ -108,8 +111,8 @@ function shouldIncludeTool(toolName, includeList) {
   return includeList.includes(toolName.toLowerCase());
 }
 
-function getSignalConfig(cwd) {
-  const settings = loadSettings();
+async function getSignalConfig(cwd) {
+  const settings = await loadSettings();
   const projectConfig = loadProjectConfig(cwd || process.cwd());
 
   const globalEnabled = settings.signalExtraction || false;

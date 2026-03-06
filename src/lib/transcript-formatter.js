@@ -390,11 +390,11 @@ function formatAssistantMessageTextOnly(message) {
   return parts.length > 0 ? parts.join('\n') : null;
 }
 
-function formatSignalEntries(transcriptPath, sessionId, cwd) {
+async function formatSignalEntries(transcriptPath, sessionId, cwd) {
   toolUseMap = new Map();
-  currentIncludeList = getIncludeTools(cwd);
+  currentIncludeList = await getIncludeTools(cwd);
 
-  const signalConfig = getSignalConfig(cwd);
+  const signalConfig = await getSignalConfig(cwd);
   const { keywords, turnsBefore } = signalConfig;
 
   const entries = parseTranscript(transcriptPath);
@@ -456,9 +456,9 @@ function formatSignalEntries(transcriptPath, sessionId, cwd) {
   return result;
 }
 
-function formatNewEntries(transcriptPath, sessionId, cwd) {
+async function formatNewEntries(transcriptPath, sessionId, cwd) {
   toolUseMap = new Map();
-  currentIncludeList = getIncludeTools(cwd);
+  currentIncludeList = await getIncludeTools(cwd);
 
   const entries = parseTranscript(transcriptPath);
   if (entries.length === 0) return null;

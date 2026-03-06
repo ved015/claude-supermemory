@@ -17,7 +17,7 @@ const {
 const { getUserFriendlyError } = require('./lib/error-helpers');
 
 async function main() {
-  const settings = loadSettings();
+  const settings = await loadSettings();
 
   try {
     const input = await readStdin();
@@ -41,19 +41,19 @@ async function main() {
       return;
     }
 
-    const signalConfig = getSignalConfig(cwd);
+    const signalConfig = await getSignalConfig(cwd);
     const useSignalExtraction = signalConfig.enabled;
 
     debugLog(settings, 'Signal extraction', { enabled: useSignalExtraction });
 
     let formatted;
     if (useSignalExtraction) {
-      formatted = formatSignalEntries(transcriptPath, sessionId, cwd);
+      formatted = await formatSignalEntries(transcriptPath, sessionId, cwd);
       debugLog(settings, 'Signal extraction result', {
         hasContent: !!formatted,
       });
     } else {
-      formatted = formatNewEntries(transcriptPath, sessionId, cwd);
+      formatted = await formatNewEntries(transcriptPath, sessionId, cwd);
     }
 
     if (!formatted) {
