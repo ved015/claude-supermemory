@@ -66,6 +66,26 @@ function startAuthFlow() {
     let resolved = false;
 
     const server = http.createServer((req, res) => {
+      const allowedHosts = [`127.0.0.1:${AUTH_PORT}`, `localhost:${AUTH_PORT}`];
+      if (!allowedHosts.includes(req.headers.host)) {
+        res.writeHead(403, { 'Content-Type': 'text/plain' });
+        return res.end('Forbidden');
+      }
+
+      const origin = req.headers.origin;
+      if (origin) {
+        let originHost;
+        try {
+          originHost = new URL(origin).host;
+        } catch {
+          originHost = null;
+        }
+        if (!allowedHosts.includes(originHost)) {
+          res.writeHead(403, { 'Content-Type': 'text/plain' });
+          return res.end('Forbidden');
+        }
+      }
+
       const url = new URL(req.url, `http://localhost:${AUTH_PORT}`);
 
       if (url.pathname === '/callback') {
