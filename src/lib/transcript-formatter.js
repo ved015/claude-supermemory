@@ -329,18 +329,14 @@ function getTurnsAroundSignals(turns, signalIndices, turnCount) {
 }
 
 function formatEntryTextOnly(entry) {
-  if (entry.type === 'user') {
-    return formatUserMessageTextOnly(entry.message);
-  }
-
-  if (entry.type === 'assistant') {
-    return formatAssistantMessageTextOnly(entry.message);
+  if (entry.type === 'user' || entry.type === 'assistant') {
+    return formatMessageTextOnly(entry.message, entry.type);
   }
 
   return null;
 }
 
-function formatUserMessageTextOnly(message) {
+function formatMessageTextOnly(message, role) {
   if (!message?.content) return null;
 
   const content = message.content;
@@ -349,39 +345,14 @@ function formatUserMessageTextOnly(message) {
   if (typeof content === 'string') {
     const cleaned = cleanContent(content);
     if (cleaned) {
-      parts.push(`<|start|>user<|message|>${cleaned}<|end|>`);
+      parts.push(`<|start|>${role}<|message|>${cleaned}<|end|>`);
     }
   } else if (Array.isArray(content)) {
     for (const block of content) {
       if (block.type === 'text' && block.text) {
         const cleaned = cleanContent(block.text);
         if (cleaned) {
-          parts.push(`<|start|>user<|message|>${cleaned}<|end|>`);
-        }
-      }
-    }
-  }
-
-  return parts.length > 0 ? parts.join('\n') : null;
-}
-
-function formatAssistantMessageTextOnly(message) {
-  if (!message?.content) return null;
-
-  const content = message.content;
-  const parts = [];
-
-  if (typeof content === 'string') {
-    const cleaned = cleanContent(content);
-    if (cleaned) {
-      parts.push(`<|start|>assistant<|message|>${cleaned}<|end|>`);
-    }
-  } else if (Array.isArray(content)) {
-    for (const block of content) {
-      if (block.type === 'text' && block.text) {
-        const cleaned = cleanContent(block.text);
-        if (cleaned) {
-          parts.push(`<|start|>assistant<|message|>${cleaned}<|end|>`);
+          parts.push(`<|start|>${role}<|message|>${cleaned}<|end|>`);
         }
       }
     }
